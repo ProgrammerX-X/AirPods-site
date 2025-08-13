@@ -454,6 +454,6 @@ span.marquee:last-of-type {
     }
 }
 
-.hide {
+.hide_ {
     animation: hide 1s ease normal forwards;
 }
