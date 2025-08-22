@@ -72,7 +72,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 box_store.classList.add("box_bottom_animation_show");
                 main_pods.classList.add("body_blur");
                 const arr = titles_fragment.querySelectorAll('div');
-                titles_fragment.classList.remove('hide');
+                titles_fragment.classList.remove('hide_');
                 arr.forEach((i) => { i.remove(); });
                 installLinks(temp_array[index], temp_array);
             });
@@ -83,7 +83,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 main_pods.classList.remove("body_blur");
                 box_store.classList.remove("box_bottom_animation_show");
                 const arr = titles_fragment.querySelectorAll('div');
-                titles_fragment.classList.add('hide');
+                titles_fragment.classList.add('hide_');
                 setTimeout(() => {
                     arr.forEach((i) => { i.remove(); });
                 }, 1000);
@@ -230,8 +230,14 @@ document.addEventListener("DOMContentLoaded", function () {
                             titles_.appendChild(shop_links);
                             break;
                     }
+                    console.log(index);
                 });
-                console.log(index);
+                item.basement.forEach((i) => {
+                    let basement_links = document.createElement('span');
+                    basement_links.textContent = i;
+                    basement_links.classList.add('basement_links');
+                    titles_.appendChild(basement_links);
+                });
             });
             titles_fragment.appendChild(div_titles);
             titles_fragment.classList.add('main_block');
@@ -253,4 +259,344 @@ document.addEventListener("DOMContentLoaded", function () {
             console.log(Error);
         }
     });
+    /* ---------------------------------- header finished ----------------------------------*/
+    // carousel
+    const carousel_image_array = ['image/carousel_1.jpg', 'image/carousel_2.jpg', 'image/carousel_3.jpg',
+        'image/carousel_4.jpg', 'image/carousel_5.jpg'];
+    const carousel_ = document.getElementsByClassName('carousel');
+    const carousel_directions = ['The ultimate over-ear personal listening experience — available in five fresh colors.',
+        'High-fidelity sound. Exhilarating audio with deep bass, expansive mids, and crisp highs.',
+        'Pro-level Active Noise Cancellation.1 Removes unwanted noise so you can immerse yourself in the music.',
+        'Over-ear design. From canopy to cushion, built for unequaled fit and comfort.',
+        'USB‑C. Charging is fast and easy with the one‑cable convenience of USB‑C'
+    ];
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((i) => {
+            if (i.isIntersecting) {
+                carousel(carousel_image_array, carousel_directions, 1);
+            }
+            // else {
+            //     const item = document.getElementsByClassName('block_with_carousel');
+            //     delete_carousel(item);
+            // }
+        });
+    }, {
+        root: null,
+        threshold: 0.0,
+        rootMargin: "0px 0px 0px"
+    });
+    observer.observe(carousel_[0]);
+    function carousel(array_1, array_2, parameter) {
+        const slideConfigs = [
+            { divStyle: {}, spanStyle: { textAlign: 'center' } },
+            { divStyle: { alignItems: 'center', justifyContent: 'start' }, spanStyle: { width: '30%', marginLeft: '5%' } },
+            { divStyle: { alignItems: 'center', justifyContent: 'end', marginRight: '5%' }, spanStyle: { width: '35%' } },
+            { divStyle: { alignItems: 'center', justifyContent: 'end' }, spanStyle: { width: '30%' } },
+            { divStyle: {}, spanStyle: { textAlign: 'center' } },
+        ];
+        array_1.forEach((image, index) => {
+            const carousel_element = document.createElement('div');
+            carousel_element.classList.add('carousel_item');
+            carousel_[0].appendChild(carousel_element);
+            carousel_element.style.backgroundImage = `url(${image})`;
+            const config = slideConfigs[index];
+            const directionDiv = document.createElement('div');
+            directionDiv.classList.add('direction_div');
+            Object.assign(directionDiv.style, config.divStyle);
+            if (parameter == 1) {
+                const directionSpan = document.createElement('span');
+                directionSpan.textContent = array_2[index];
+                directionSpan.classList.add('direction_1');
+                Object.assign(directionSpan.style, config.spanStyle);
+                directionDiv.appendChild(directionSpan);
+                const observer_ = new IntersectionObserver((entries) => {
+                    entries.forEach((i) => {
+                        if (i.isIntersecting) {
+                            i.target.classList.add('direction_anim');
+                        }
+                        else {
+                            i.target.classList.remove('direction_anim');
+                        }
+                    });
+                }, {
+                    root: null,
+                    threshold: 0.1,
+                    rootMargin: "0px 0px -20px"
+                });
+                observer_.observe(directionSpan);
+            }
+            carousel_element.appendChild(directionDiv);
+        });
+    }
+    function delete_carousel(item) {
+        Array.from(item).forEach((i) => { i.remove(); });
+    }
+    // ---------------------------------
+    const controls = document.getElementsByClassName('block_with_carousel')[0];
+    controls.addEventListener('scroll', () => {
+    });
+    // ---------------------------------
+    // const 
+    // const colors_pods: Records
+    function canvasReplaceDominantColor(imgSrc, newColor, threshold = 60) {
+        const img = new Image();
+        const canvas = document.getElementsByClassName("pod1")[0];
+        const ctx = canvas.getContext("2d");
+        img.src = imgSrc;
+        img.onload = () => {
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            const dominantColor = getDominantColor(data);
+            const colorDistance = (r1, g1, b1, r2, g2, b2) => Math.sqrt((r1 - r2) ** 2 + (g1 - g2) ** 2 + (b1 - b2) ** 2);
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+                if (a === 0)
+                    continue;
+                const distance = colorDistance(r, g, b, ...dominantColor);
+                if (distance > threshold) {
+                    const brightness = 0.299 * r + 0.587 * g + 0.114 * b;
+                    const dominantBrightness = 0.299 * dominantColor[0] + 0.587 * dominantColor[1] + 0.114 * dominantColor[2];
+                    const avgBrightness = (brightness + dominantBrightness) / 2 || 1;
+                    const factor = brightness / avgBrightness;
+                    const factorClamped = Math.min(2, Math.min(0.5, factor));
+                    data[i] = Math.min(255, newColor[0] * factorClamped);
+                    data[i + 1] = Math.min(255, newColor[1] * factorClamped);
+                    data[i + 2] = Math.min(255, newColor[2] * factorClamped);
+                }
+            }
+            ctx.putImageData(imageData, 0, 0);
+        };
+        // ----------------------
+        function getDominantColor(data) {
+            const colorCount = {};
+            const colorCount_min = {};
+            for (let i = 0; i < data.length; i += 4) {
+                const a = data[i + 3];
+                if (a === 0)
+                    continue;
+                const key = `${data[i]},${data[i + 1]},${data[i + 2]}`;
+                colorCount[key] = (colorCount[key] || 0) + 1;
+                colorCount_min[key] = (colorCount_min[key] || 0) + 1;
+            }
+            let dominant = "";
+            let max = 0;
+            let dominant_min = '';
+            let min = 0;
+            for (const key in colorCount) {
+                if (colorCount[key] > max) {
+                    dominant = key;
+                    max = colorCount[key];
+                }
+                if (colorCount_min[key] < min) {
+                    dominant_min = key;
+                    min = colorCount_min[key];
+                }
+            }
+            const rgb = dominant.split(",").map(Number);
+            const rgb_min = dominant_min.split(',').map(Number);
+            return [rgb[0], rgb[1], rgb[2]];
+        }
+    }
+    function imagesColor() {
+        const colors = [[234, 224, 214], [106, 120, 131], [203, 194, 215], [254, 191, 160]];
+        colors.forEach((color) => {
+            // console.log(color)
+            canvasReplaceDominantColor("image/pod1.jpg", color, 10);
+        });
+    }
+    // imagesColor();
+    function color_pods(array = ['']) {
+        let array_image = [];
+        // let temp_array_: string[] = [];
+        for (let i = 1; i <= 5; i++) {
+            let temp_array_ = [];
+            for (let j = 0; j < 5; j++) {
+                const image = 'url(/image/carousel_2/carousel_' + i + '_' + j + '.jpg)';
+                temp_array_.push(image);
+            }
+            array_image.push(temp_array_);
+        }
+        // console.log(array_image);
+        const carousel_main_block_2 = document.getElementById('carousel_2');
+        function carousel_2() {
+            const carousel_block_ = document.createElement('div');
+            carousel_block_.classList.add('carousel');
+            // ---
+            const color_main = document.createElement('div');
+            carousel_main_block_2.appendChild(color_main);
+            const color_titles = ['Midnight', 'Starlight', 'Blue', 'Purple', 'Orange'];
+            const title_ = document.createElement('span');
+            let index_1 = 0;
+            title_.classList.add('span_item');
+            title_.textContent = color_titles[index_1];
+            color_main.appendChild(title_);
+            const color_switch = document.createElement('div');
+            color_switch.classList.add('color_switch');
+            color_main.classList.add('color_main');
+            color_main.appendChild(color_switch);
+            // const color_length = array_image.length;
+            // let colors: ImageData[] = [];
+            // array_image.forEach((img) => {
+            //     colors.push();
+            // })
+            // color_check('image/carousel_2/carousel_1_0.jpg');
+            let image = [['#22252a', '#2a3139'], ['#e9e1d4', '#cbbeb1'], ['#63717d', '#91a9b5'],
+                ['#dad7e0', '#afa6bb'], ['#ffc09d', '#e2a48d']];
+            // console.log(colors);
+            image.forEach((img) => {
+                const color = document.createElement('div');
+                color.classList.add('color_item');
+                color.style.background = "linear-gradient(to bottom, " + img[0] + " 50%, " + img[1] + " 50%)";
+                color_switch.appendChild(color);
+            });
+            const color = document.querySelector(".color_switch > div");
+            color.classList.add('color_item_border');
+            const colors = document.querySelectorAll(".color_item");
+            // const state = { index_1: 0 };
+            colors.forEach((item, index) => {
+                item.addEventListener("click", () => {
+                    colors.forEach((el) => el.classList.remove("color_item_border"));
+                    item.classList.add("color_item_border");
+                    index_1 = index;
+                    title_.textContent = color_titles[index_1];
+                    const item_car = document.querySelectorAll('.carousel_item');
+                    item_car.forEach((el) => el.remove());
+                    createCar(index_1);
+                });
+            });
+            function createCar(index_1) {
+                array_image.forEach((im_arr, index) => {
+                    switch (index === index_1) {
+                        case true:
+                            im_arr.forEach((image_final, index) => {
+                                const carousel_item = document.createElement('canvas');
+                                carousel_item.classList.add('carousel_item_');
+                                carousel_item.classList.add('carousel_item_animation');
+                                if (index === 0) {
+                                    carousel_item.classList.add('carousel_item');
+                                    carousel_item.style.backgroundImage = image_final;
+                                    carousel_block_.appendChild(carousel_item);
+                                }
+                                else {
+                                    carousel_item.classList.add('carousel_item');
+                                    carousel_item.style.backgroundImage = image_final;
+                                    carousel_item.style.flex = '0 0 50%';
+                                    carousel_item.style.scrollSnapAlign = 'start';
+                                    carousel_block_.appendChild(carousel_item);
+                                }
+                            });
+                            // carousel_item.classList.add('carousel_item_animation');
+                            break;
+                    }
+                });
+                carousel_main_block_2.appendChild(carousel_block_);
+            }
+            createCar(index_1);
+        }
+        carousel_2();
+    }
+    const array_ = [''];
+    color_pods(array_);
+    // color_check('image/carousel_2/carousel_2_0.jpg');
+    function color_check(way, canvas_for_put_image) {
+        const canvas = canvas_for_put_image;
+        console.log(canvas);
+        // document.getElementsByClassName('carousel_item')[0] as HTMLCanvasElement;
+        // const canvas_load = canvas_for_put_image;
+        // const ctx_load = canvas_load.getContext('2d')!;
+        const ctx = canvas.getContext('2d');
+        const img = new Image();
+        img.src = way;
+        img.onload = () => {
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img, 0, 0);
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            const dominantColors = getDominantColor(data);
+            // 
+            const style = getComputedStyle(element);
+            const width = parseInt(style.width);
+            const height = parseInt(style.height);
+            const new_data = new Uint8ClampedArray(width * height * 4);
+            const new_data_1 = new Uint8ClampedArray(width * height * 4);
+            for (let i = 0; i < new_data.length; i += 4) {
+                new_data[i] = dominantColors[0][0];
+                new_data[i + 1] = dominantColors[0][1];
+                new_data[i + 2] = dominantColors[0][2];
+                new_data[i + 3] = 255;
+                new_data_1[i] = dominantColors[1][0];
+                new_data_1[i + 1] = dominantColors[1][1];
+                new_data_1[i + 2] = dominantColors[1][2];
+                new_data_1[i + 3] = 255;
+            }
+            const firstColor = new ImageData(new_data, width, height);
+            const secondColor = new ImageData(new_data_1, width, height);
+            // console.log(dominantColors)
+            // ctx_load.putImageData(firstColor, 0, 0);
+            console.log(firstColor, secondColor);
+            // const result: ImageData[] = [firstColor, secondColor];
+            // return result
+        };
+    }
+    function getDominantColor(data) {
+        const colorCount = {};
+        for (let i = 0; i < data.length; i += 4) {
+            const a = data[i + 3];
+            if (a === 0)
+                continue;
+            const key = `${data[i]},${data[i + 1]},${data[i + 2]}`;
+            colorCount[key] = (colorCount[key] || 0) + 1;
+        }
+        let dominant = "";
+        let max = 0;
+        let dominant_min = "";
+        let min = Infinity;
+        for (const key in colorCount) {
+            if (colorCount[key] > max) {
+                dominant = key;
+                max = colorCount[key];
+            }
+            if (colorCount[key] < min) {
+                dominant_min = key;
+                min = colorCount[key];
+            }
+        }
+        const rgb = dominant.split(",").map(Number);
+        const rgb_min = dominant_min.split(",").map(Number);
+        return [rgb, rgb_min];
+    }
+    function switch_() {
+        const carousel_tree = document.getElementsByClassName('carousel_item_2')[0];
+        const carousel_items = document.querySelectorAll('.carousel_item');
+        carousel_items.forEach(() => {
+            const item = document.createElement('div');
+            item.classList.add('item_');
+            carousel_tree.appendChild(item);
+        });
+        const item_ = document.querySelectorAll('.item_');
+        item_.forEach((i, index) => {
+            let array_item = [];
+            const it = array_item[0][1];
+            i.addEventListener('click', () => {
+                var _a;
+                array_item.push([i, index]);
+                if ((_a = item_[it]) === null || _a === void 0 ? void 0 : _a.classList.contains('dominant_item')) {
+                    item_[it].classList.remove('dominant_item');
+                }
+                if (array_item.length === 2) {
+                    array_item.shift();
+                }
+                console.log(it);
+                console.log(array_item);
+                i.classList.add('dominant_item');
+                setTimeout(() => {
+                    item_[it].classList.add('dominant_item_reverse');
+                }, 1000);
+            });
+        });
+    }
+    switch_();
 });
+export {};

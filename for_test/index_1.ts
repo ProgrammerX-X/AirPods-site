@@ -201,15 +201,14 @@
 //     }
 // });
 
-type menu_categories = 'shop' | 'not_shop' | 'its_shop';
+// type menu_categories = 'shop' | 'not_shop' | 'its_shop';
 
-const record_test: Record<menu_categories, string[]> = {
-    shop: ['1', '1', '1', '1'],
-    not_shop: ['2', '2', '2', '2'],
-    its_shop: ['some']
-};
-console.log(record_test);
-
+// const record_test: Record<menu_categories, string[]> = {
+//     shop: ['1', '1', '1', '1'],
+//     not_shop: ['2', '2', '2', '2'],
+//     its_shop: ['some']
+// };
+// console.log(record_test);
 
 // type MenuKeys = 'shop' | 'mac';
 
@@ -223,3 +222,4 @@ console.log(record_test);
 //     ['MacBook Air', 'iMac']
 //   ]
 // };
+
